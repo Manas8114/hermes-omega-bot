@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  hermes-omega:
+    build: .
+    container_name: hermes-omega-bot
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - ./uploads:/home/app/uploads
+      - ./logs:/home/app/logs
+      - ./hermes.db:/home/app/hermes.db
+    environment:
+      - TZ=UTC
+    healthcheck:
+      test: ["CMD", "python", "-c", "import sys; sys.exit(0)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 512M
+
+  # Optional: Redis for caching (if needed in future)
+  # redis:
+  #   image: redis:7-alpine
+  #   container_name: hermes-redis
+  #   restart: unless-stopped
+  #   volumes:
+  #     - redis_data:/data
+  #   healthcheck:
+  #     test: ["CMD", "redis-cli", "ping"]
+  #     interval: 10s
+  #     timeout: 5s
+  #     retries: 3
+
+# volumes:
+#   redis_data:
